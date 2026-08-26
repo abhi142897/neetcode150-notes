@@ -1,0 +1,693 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Pointers — NeetCode 150 Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8; --card:#FFFFFF; --ink:#141B24; --muted:#5B6876; --hair:#E4E8EE;
+  --accent:#4F46E5; --accent-d:#3F38C4; --accent-soft:#EEF0FF;
+  --teal:#0E9C8E; --coral:#E5484D; --amber:#C7841A; --green:#12924F; --violet:#7C4DDB;
+  --disp:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.62;font-size:15.5px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:20;background:rgba(245,246,248,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--hair);padding:12px 20px;display:flex;align-items:center;gap:14px}
+.top .home{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.top .home:hover{color:var(--accent);text-decoration:none}
+.top .crumb{font-family:var(--disp);font-weight:600;font-size:15px}
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:36px;padding:28px 20px 100px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:13px;padding-right:8px}
+.toc h4{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.toc a{display:block;color:var(--muted);padding:4px 10px;border-left:2px solid var(--hair);margin-left:2px;border-radius:0 6px 6px 0}
+.toc a:hover{color:var(--ink);background:var(--card);text-decoration:none}
+.toc a.prob{color:var(--accent-d);font-weight:500}
+.content{min-width:0;max-width:800px}
+.doc-title{font-family:var(--disp);font-weight:700;font-size:clamp(28px,5vw,40px);letter-spacing:-.015em;margin:0 0 6px}
+h2.sec{font-family:var(--disp);font-weight:600;font-size:23px;margin:44px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink);scroll-margin-top:80px}
+h3.sub{font-family:var(--disp);font-weight:600;font-size:17px;margin:24px 0 8px}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:22px}
+li{margin:5px 0}
+hr{border:none;border-top:1px solid var(--hair);margin:26px 0}
+strong{font-weight:600}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);color:var(--accent-d);padding:1px 6px;border-radius:5px}
+.bigo{font-family:var(--mono);font-size:.9em;background:#EEF6F4;color:var(--teal);padding:1px 6px;border-radius:5px;white-space:nowrap}
+blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;color:#2c3340}
+.tablewrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--hair);padding:8px 12px}
+th{background:var(--card);font-family:var(--disp);font-weight:600}
+tbody tr:nth-child(even){background:#FAFBFC}
+.code{position:relative;margin:14px 0;border:1px solid var(--hair);border-radius:12px;overflow:hidden;background:#0f1420}
+.code-tag{position:absolute;top:8px;right:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8891a8;z-index:2}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto}
+.code code{background:none;color:#e6e9f0;padding:0;font-size:13px;line-height:1.6;display:block}
+.code .language-plaintext{color:#cfe3df;white-space:pre}
+.callout{margin:16px 0;padding:14px 16px 4px;border-radius:12px;border:1px solid var(--hair);background:var(--card)}
+.callout-h{font-family:var(--disp);font-weight:600;font-size:15px;margin-bottom:2px}
+.callout.c-intuition{background:#FFFBEB;border-color:#F3E4B8}
+.callout.c-remember{background:#F3F0FF;border-color:#DDD3F7}
+.callout.c-optimal{background:#ECFDF3;border-color:#BEEBCF}
+.callout.c-optimal .callout-h{color:var(--green)}
+.callout.c-brute{background:#FBFBFC}
+.callout.c-better{background:#FBFBFC}
+.callout.c-dryrun{background:#EEF6FF;border-color:#CFE3FA}
+.callout.c-bug{background:#FEF2F2;border-color:#F6CDCE}
+.callout.c-bug .callout-h{color:var(--coral)}
+.callout.c-explain{background:transparent;border:none;padding:0}
+.callout.c-explain .callout-h{display:none}
+details.problem{margin:18px 0;border:1px solid var(--hair);border-radius:14px;background:var(--card);overflow:hidden;scroll-margin-top:80px}
+details.problem>summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:var(--disp);font-weight:600;font-size:18px;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,var(--accent-soft),transparent)}
+details.problem>summary::-webkit-details-marker{display:none}
+details.problem>summary::before{content:"▸";color:var(--accent);font-size:14px;transition:transform .18s}
+details.problem[open]>summary::before{transform:rotate(90deg)}
+.problem-body{padding:4px 20px 18px}
+.hero-viz{margin:18px 0 26px;background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:22px;min-height:180px}
+.viz-cap{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.viz-cap .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.cells{display:flex;gap:8px;flex-wrap:wrap}
+.cell{width:48px;height:48px;border-radius:10px;border:2px solid var(--hair);background:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:15px;position:relative;transition:all .4s ease}
+.cell.dim{opacity:.35}
+.ptr{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;font-weight:700;transition:all .5s cubic-bezier(.5,0,.3,1)}
+.readout{font-family:var(--mono);font-size:14px;margin-top:18px;color:var(--ink);min-height:20px}
+.readout .hit{color:var(--green);font-weight:700}
+.win{position:absolute;top:-4px;bottom:-4px;border:2.5px solid var(--accent);background:rgba(79,70,229,.10);border-radius:12px;transition:all .5s cubic-bezier(.5,0,.3,1);pointer-events:none}
+.stackwrap{display:flex;align-items:flex-end;gap:30px;min-height:210px}
+.stackcol{display:flex;flex-direction:column-reverse;gap:6px;min-height:200px;justify-content:flex-start;width:120px;border-left:2px solid var(--hair);border-right:2px solid var(--hair);border-bottom:3px solid var(--ink);padding:6px;border-radius:0 0 8px 8px}
+.sbox{height:40px;border-radius:8px;background:var(--accent-soft);border:2px solid var(--accent);color:var(--accent-d);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;animation:drop .35s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+.bucketgrid{display:flex;flex-direction:column;gap:8px}
+.bucket{display:flex;align-items:center;gap:10px}
+.bucket .blabel{font-family:var(--mono);font-size:12px;color:var(--muted);width:64px}
+.bucket .items{display:flex;gap:6px;min-height:36px;align-items:center}
+.chip{width:34px;height:34px;border-radius:8px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:13px;animation:drop .35s ease}
+.pagefoot{max-width:800px;margin:40px auto 0;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.toc{display:none}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>window.addEventListener('DOMContentLoaded',function(){try{document.querySelectorAll('code.language-java').forEach(function(b){hljs.highlightElement(b)});}catch(e){}});</script>
+
+</head><body>
+<div class="top"><a class="home" href="index.html">&larr; All topics</a><span class="crumb">Two Pointers</span></div>
+<div class="shell"><nav class="toc"><h4>On this page</h4><a class="sec" href="#s-underlying-concept">Underlying concept</a><a class="sec" href="#s-how-it-works">How it works</a><a class="sec" href="#s-how-to-visualize-it">How to visualize it</a><a class="sec" href="#s-traversal-and-time-complexity">Traversal and time complexity</a><a class="sec" href="#s-comparisons-with-similar-techniques">Comparisons with similar techniques</a><a class="sec" href="#s-when-to-use-two-pointers">When to use Two Pointers</a><a class="sec" href="#s-java-pattern-snippets">Java pattern snippets</a><a class="sec" href="#s-interview-gotchas-to-remember">Interview gotchas to remember</a><a class="sec" href="#s-problem-template-used-in-this-file">Problem template used in this file</a><a class="prob" href="#p-problem-1-valid-palindrome">Problem 1 — Valid Palindrome</a><a class="prob" href="#p-problem-2-two-sum-ii-input-array-is-sorted">Problem 2 — Two Sum II (Input Array Is Sorted)</a><a class="prob" href="#p-problem-3-3sum">Problem 3 — 3Sum</a><a class="prob" href="#p-problem-4-container-with-most-water">Problem 4 — Container With Most Water</a><a class="prob" href="#p-problem-5-trapping-rain-water">Problem 5 — Trapping Rain Water</a></nav><main class="content"><h1 class="doc-title">Two Pointers (Java)</h1>
+<div class="hero-viz" id="heroViz" data-viz="twoptr"></div>
+<p>This section is a quick refresher for the Two Pointers technique: using two indices that move through a data structure in a coordinated way to replace nested loops with a single linear scan.</p>
+<hr>
+<h2 class="sec" id="s-underlying-concept">Underlying concept</h2>
+<p>Two Pointers is not a data structure — it is a <strong>traversal technique</strong>. Two index variables walk over an array or string, and their movement is driven by a condition.</p>
+<p>The pattern replaces many <span class="bigo">O(n<sup>2</sup>)</span> brute-force scans with an <span class="bigo">O(n)</span> pass by cleverly deciding <strong>which pointer to move and when</strong>.</p>
+<p>Most problems fall into one of three setups:</p>
+<ul><li><strong>Opposite ends</strong>: one pointer at the start, one at the end, moving toward each other.</li><li><strong>Same direction (fast/slow)</strong>: both start on the left and move forward at different speeds or under different conditions.</li><li><strong>Two sequences</strong>: one pointer per array/string (for example, merging or subsequence checks).</li></ul>
+<hr>
+<h2 class="sec" id="s-how-it-works">How it works</h2>
+<h3 class="sub">Opposite-ends pointers</h3>
+<p>Start <code>left = 0</code> and <code>right = n - 1</code>.</p>
+<p>At each step, inspect <code>arr[left]</code> and <code>arr[right]</code>, then move one (or both) inward based on the condition.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int left = 0, right = n - 1;
+while (left &lt; right) {
+    // decide using arr[left] and arr[right]
+    if (someCondition) {
+        left++;
+    } else {
+        right--;
+    }
+}</code></pre></div>
+<p>This works best when the array is <strong>sorted</strong> or when comparing symmetric positions (like palindromes).</p>
+<h3 class="sub">Same-direction pointers (fast / slow)</h3>
+<p>Both pointers start on the left. A <code>slow</code> pointer marks a &quot;write&quot; or boundary position, while a <code>fast</code> pointer scans ahead.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int slow = 0;
+for (int fast = 0; fast &lt; n; fast++) {
+    if (keepCondition) {
+        arr[slow] = arr[fast];
+        slow++;
+    }
+}</code></pre></div>
+<p>This is the backbone of in-place filtering (remove duplicates, move zeroes, etc.).</p>
+<hr>
+<h2 class="sec" id="s-how-to-visualize-it">How to visualize it</h2>
+<h3 class="sub">Opposite ends (sorted array, target sum)</h3>
+<p><code>nums = [1, 3, 4, 6, 8, 10]</code>, target = <code>10</code></p>
+<div class="code"><span class="code-tag">diagram</span><pre><code class="language-plaintext"> L                       R
+[1,   3,   4,   6,   8,   10]
+1 + 10 = 11 &gt; 10  → move R left
+1 + 8  = 9  &lt; 10  → move L right
+3 + 8  = 11 &gt; 10  → move R left
+3 + 6  = 9  &lt; 10  → move L right
+4 + 6  = 10 = 10  → found</code></pre></div>
+<h3 class="sub">Fast / slow (in-place write)</h3>
+<div class="code"><span class="code-tag">diagram</span><pre><code class="language-plaintext">slow points to the next write slot
+fast scans every element
+only &quot;kept&quot; elements get copied back to the slow slot</code></pre></div>
+<p>Think: <strong>slow = boundary of the processed region</strong>, <strong>fast = explorer</strong>.</p>
+<hr>
+<h2 class="sec" id="s-traversal-and-time-complexity">Traversal and time complexity</h2>
+<div class="tablewrap"><table><thead><tr><th style="text-align:left">Setup</th><th style="text-align:right">Typical time</th><th style="text-align:right">Typical space</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">Opposite ends</td><td style="text-align:right"><span class="bigo">O(n)</span></td><td style="text-align:right"><span class="bigo">O(1)</span></td><td style="text-align:left">Often needs sorted input</td></tr><tr><td style="text-align:left">Fast / slow</td><td style="text-align:right"><span class="bigo">O(n)</span></td><td style="text-align:right"><span class="bigo">O(1)</span></td><td style="text-align:left">In-place edits</td></tr><tr><td style="text-align:left">Two sequences</td><td style="text-align:right"><span class="bigo">O(n + m)</span></td><td style="text-align:right"><span class="bigo">O(1)</span></td><td style="text-align:left">Merge / compare</td></tr><tr><td style="text-align:left">With pre-sort</td><td style="text-align:right"><span class="bigo">O(n log n)</span></td><td style="text-align:right"><span class="bigo">O(1)</span>–<span class="bigo">O(n)</span></td><td style="text-align:left">Sorting dominates</td></tr></tbody></table></div>
+<p>Key point: each pointer moves in one direction and never resets, so total work stays linear.</p>
+<hr>
+<h2 class="sec" id="s-comparisons-with-similar-techniques">Comparisons with similar techniques</h2>
+<h3 class="sub">Two Pointers vs Brute force (nested loops)</h3>
+<ul><li><strong>Brute force</strong>: check all pairs → <span class="bigo">O(n<sup>2</sup>)</span>.</li><li><strong>Two Pointers</strong>: exploit ordering/structure → <span class="bigo">O(n)</span>.</li></ul>
+<h3 class="sub">Two Pointers vs Sliding Window</h3>
+<ul><li><strong>Sliding Window</strong> is a specialized two-pointer form where both pointers move in the <strong>same direction</strong> and maintain a contiguous window with a running state (sum, count, frequency).</li><li>Use plain <strong>Two Pointers</strong> when there is no window state to maintain, just coordinated index movement.</li></ul>
+<h3 class="sub">Two Pointers vs Hashing</h3>
+<ul><li><strong>Hashing</strong>: <span class="bigo">O(n)</span> time but <span class="bigo">O(n)</span> extra space, works on unsorted data.</li><li><strong>Two Pointers</strong>: <span class="bigo">O(1)</span> extra space but usually needs sorted data.</li></ul>
+<hr>
+<h2 class="sec" id="s-when-to-use-two-pointers">When to use Two Pointers</h2>
+<p>Reach for this technique when the prompt involves:</p>
+<ul><li>A <strong>sorted</strong> array and a target sum/difference.</li><li>Comparing elements from <strong>both ends</strong> (palindrome checks).</li><li><strong>In-place</strong> array modification (remove/move elements).</li><li>Merging two sorted sequences.</li><li>Finding pairs/triplets that satisfy a condition.</li></ul>
+<h3 class="sub">Rule of thumb</h3>
+<ul><li>Input sorted (or sortable) + looking for pairs → <strong>opposite ends</strong>.</li><li>In-place filtering / partitioning → <strong>fast / slow</strong>.</li><li>Need a contiguous range with running state → consider <strong>Sliding Window</strong> instead.</li></ul>
+<hr>
+<h2 class="sec" id="s-java-pattern-snippets">Java pattern snippets</h2>
+<h3 class="sub">Pair sum in a sorted array</h3>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int left = 0, right = nums.length - 1;
+while (left &lt; right) {
+    int sum = nums[left] + nums[right];
+    if (sum == target) {
+        // found pair
+        break;
+    } else if (sum &lt; target) {
+        left++;
+    } else {
+        right--;
+    }
+}</code></pre></div>
+<h3 class="sub">Palindrome check</h3>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int left = 0, right = s.length() - 1;
+while (left &lt; right) {
+    if (s.charAt(left) != s.charAt(right)) {
+        // not a palindrome
+        break;
+    }
+    left++;
+    right--;
+}</code></pre></div>
+<h3 class="sub">In-place filter (fast / slow)</h3>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int slow = 0;
+for (int fast = 0; fast &lt; nums.length; fast++) {
+    if (nums[fast] != 0) {
+        nums[slow++] = nums[fast];
+    }
+}</code></pre></div>
+<hr>
+<h2 class="sec" id="s-interview-gotchas-to-remember">Interview gotchas to remember</h2>
+<ul><li>For opposite-ends problems, confirm the input is sorted (or sort it first).</li><li>Watch the loop guard: <code>left &lt; right</code> vs <code>left &lt;= right</code> changes behavior.</li><li>Avoid infinite loops — make sure at least one pointer moves every iteration.</li><li>When skipping duplicates (e.g., 3Sum), advance pointers past equal values carefully.</li><li>Integer overflow: use <code>long</code> when summing large values.</li></ul>
+<hr>
+<h2 class="sec" id="s-problem-template-used-in-this-file">Problem template used in this file</h2>
+<p>Each problem section follows this structure:</p>
+<ol><li>Explanation</li><li>Intuition</li><li>Things to remember</li><li>Brute force</li><li>Optimal approach (Java code + complexity)</li></ol>
+<hr>
+<details class="problem" open id="p-problem-1-valid-palindrome"><summary>Problem 1 — Valid Palindrome</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/valid-palindrome/" target="_blank" rel="noopener">125. Valid Palindrome</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given a string <code>s</code>, determine whether it reads the same forward and backward after:</p>
+<ul><li>ignoring all non-alphanumeric characters, and</li><li>treating uppercase and lowercase letters as equal.</li></ul>
+<p>Example: <code>&quot;A man, a plan, a canal: Panama&quot;</code> is a palindrome.</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>A palindrome mirrors around its center, so compare characters from <strong>both ends</strong> moving inward — a natural opposite-ends two-pointer setup.</p>
+<p>Two twists specific to this problem:</p>
+<ul><li>skip any character that is not a letter or digit,</li><li>compare in lowercase so case does not matter.</li></ul>
+<p>If any mismatched pair is found, it is not a palindrome.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>Use <code>Character.isLetterOrDigit(...)</code> to skip punctuation and spaces.</li><li>Keep the inner skip loops guarded with <code>left &lt; right</code> to avoid running past each other.</li><li>Normalize with <code>Character.toLowerCase(...)</code> before comparing.</li><li>An empty string or all-symbol string counts as a valid palindrome.</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Build a cleaned, lowercased string, then compare it with its reverse.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public boolean isPalindrome(String s) {
+    StringBuilder sb = new StringBuilder();
+
+    for (char c : s.toCharArray()) {
+      if (Character.isLetterOrDigit(c)) {
+        sb.append(Character.toLowerCase(c));
+      }
+    }
+
+    String cleaned = sb.toString();
+    String reversed = sb.reverse().toString();
+
+    return cleaned.equals(reversed);
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span></li><li>Space: <span class="bigo">O(n)</span> (extra string storage)</li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (two pointers, in place)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public boolean isPalindrome(String s) {
+    int left = 0, right = s.length() - 1;
+
+    while (left &lt; right) {
+      while (left &lt; right &amp;&amp; !Character.isLetterOrDigit(s.charAt(left))) {
+        left++;
+      }
+      while (left &lt; right &amp;&amp; !Character.isLetterOrDigit(s.charAt(right))) {
+        right--;
+      }
+
+      if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right))) {
+        return false;
+      }
+
+      left++;
+      right--;
+    }
+
+    return true;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span></li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<div class="callout c-dryrun"><div class="callout-h">🔎 Quick dry run</div>
+<p>Input: <code>s = &quot;0P&quot;</code></p>
+<ul><li><code>left = 0</code> (<code>&#x27;0&#x27;</code>), <code>right = 1</code> (<code>&#x27;P&#x27;</code>)</li><li>both are alphanumeric → compare <code>&#x27;0&#x27;</code> vs <code>&#x27;p&#x27;</code> → mismatch → return <code>false</code></li></ul>
+<p>Input: <code>s = &quot;A man, a plan, a canal: Panama&quot;</code></p>
+<ul><li>pointers skip spaces, commas, and the colon</li><li>every compared pair matches (<code>a==a</code>, <code>m==m</code>, ...)</li><li>pointers cross → return <code>true</code></li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-2-two-sum-ii-input-array-is-sorted"><summary>Problem 2 — Two Sum II (Input Array Is Sorted)</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" target="_blank" rel="noopener">167. Two Sum II - Input Array Is Sorted</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given a <strong>1-indexed</strong> array <code>numbers</code> sorted in non-decreasing order, find two numbers that add up to <code>target</code> and return their 1-based indices <code>[index1, index2]</code>.</p>
+<p>Guarantees:</p>
+<ul><li>exactly one solution exists,</li><li>the same element cannot be used twice.</li></ul>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>Because the array is <strong>sorted</strong>, an opposite-ends two-pointer scan works perfectly:</p>
+<ul><li>if the current sum is <strong>too small</strong>, move the left pointer right to increase it,</li><li>if the sum is <strong>too large</strong>, move the right pointer left to decrease it,</li><li>if it matches, the pair is found.</li></ul>
+<p>Sorted order guarantees each move steps the sum in the intended direction, so no pair is ever missed.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>The answer is <strong>1-indexed</strong>, so return <code>i + 1</code> and <code>j + 1</code>.</li><li>No extra space needed — the sorted structure replaces a hash map.</li><li>Move exactly one pointer per iteration based on the comparison.</li><li>Overflow is unlikely here, but summing large ints can use <code>long</code> defensively.</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Try every pair <code>(i, j)</code> with <code>i &lt; j</code>.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int[] twoSum(int[] numbers, int target) {
+    for (int i = 0; i &lt; numbers.length; i++) {
+      for (int j = i + 1; j &lt; numbers.length; j++) {
+        if (numbers[i] + numbers[j] == target) {
+          return new int[] {i + 1, j + 1};
+        }
+      }
+    }
+
+    return new int[] {-1, -1}; // defensive fallback
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>2</sup>)</span></li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (opposite-ends two pointers)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int[] twoSum(int[] numbers, int target) {
+    int i = 0;
+    int j = numbers.length - 1;
+    int[] result = new int[2];
+
+    while (i &lt; j) {
+      int sum = numbers[i] + numbers[j];
+      if (sum &lt; target) {
+        i++;
+      } else if (sum &gt; target) {
+        j--;
+      } else {
+        result[0] = i + 1;
+        result[1] = j + 1;
+        break;
+      }
+    }
+
+    return result;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span></li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<div class="callout c-dryrun"><div class="callout-h">🔎 Quick dry run</div>
+<p>Input: <code>numbers = [2, 7, 11, 15]</code>, <code>target = 9</code></p>
+<ul><li><code>i = 0</code> (<code>2</code>), <code>j = 3</code> (<code>15</code>) → sum <code>17 &gt; 9</code> → <code>j--</code></li><li><code>i = 0</code> (<code>2</code>), <code>j = 2</code> (<code>11</code>) → sum <code>13 &gt; 9</code> → <code>j--</code></li><li><code>i = 0</code> (<code>2</code>), <code>j = 1</code> (<code>7</code>) → sum <code>9 == 9</code> → return <code>[1, 2]</code></li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-3-3sum"><summary>Problem 3 — 3Sum</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/3sum/" target="_blank" rel="noopener">15. 3Sum</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given an integer array <code>nums</code>, return <strong>all unique triplets</strong> <code>[nums[i], nums[j], nums[k]]</code> such that <code>i</code>, <code>j</code>, <code>k</code> are distinct indices and <code>nums[i] + nums[j] + nums[k] == 0</code>.</p>
+<p>The solution set must <strong>not contain duplicate triplets</strong>.</p>
+<p>Example: <code>nums = [-1, 0, 1, 2, -1, -4]</code> → <code>[[-1, -1, 2], [-1, 0, 1]]</code>.</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>Fix one number, then the problem reduces to <strong>Two Sum on the remaining array</strong> with a target of <code>-nums[i]</code>.</p>
+<p>If we <strong>sort</strong> the array first, two things become easy:</p>
+<ul><li>the inner Two Sum can use an opposite-ends two-pointer scan (like Problem 2), and</li><li>duplicates group together, so skipping repeats is just &quot;advance while equal to the previous value&quot;.</li></ul>
+<p>So the pattern is: <strong>outer loop fixes <code>i</code>, inner two pointers (<code>left</code>, <code>right</code>) hunt for pairs that sum to <code>-nums[i]</code>.</strong></p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li><strong>Sort first</strong> — it enables both the two-pointer scan and easy duplicate skipping.</li><li>Skip duplicate values for <code>i</code> (the fixed number) to avoid repeated triplets.</li><li>After finding a valid triplet, skip duplicates for <strong>both</strong> <code>left</code> and <code>right</code>.</li><li>Early exit: once <code>nums[i] &gt; 0</code>, no triplet can sum to zero (array is sorted), so break.</li><li>Use <code>long</code> for the sum only if overflow is a concern; for standard constraints <code>int</code> is fine.</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Try every triplet with three nested loops and dedupe using a set.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
+    Set&lt;List&lt;Integer&gt;&gt; found = new HashSet&lt;&gt;();
+    int n = nums.length;
+
+    for (int i = 0; i &lt; n; i++) {
+      for (int j = i + 1; j &lt; n; j++) {
+        for (int k = j + 1; k &lt; n; k++) {
+          if (nums[i] + nums[j] + nums[k] == 0) {
+            List&lt;Integer&gt; triplet = Arrays.asList(nums[i], nums[j], nums[k]);
+            Collections.sort(triplet);
+            found.add(triplet);
+          }
+        }
+      }
+    }
+
+    return new ArrayList&lt;&gt;(found);
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>3</sup>)</span></li><li>Space: <span class="bigo">O(n)</span> (for the dedup set)</li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (sort + fixed index + two pointers)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
+    Arrays.sort(nums);
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+    int n = nums.length;
+
+    for (int i = 0; i &lt; n - 2; i++) {
+      // once the fixed number is positive, no zero-sum triplet is possible
+      if (nums[i] &gt; 0) {
+        break;
+      }
+      // skip duplicate values for the fixed index
+      if (i &gt; 0 &amp;&amp; nums[i] == nums[i - 1]) {
+        continue;
+      }
+
+      int left = i + 1;
+      int right = n - 1;
+
+      while (left &lt; right) {
+        int sum = nums[i] + nums[left] + nums[right];
+
+        if (sum &lt; 0) {
+          left++;
+        } else if (sum &gt; 0) {
+          right--;
+        } else {
+          result.add(Arrays.asList(nums[i], nums[left], nums[right]));
+          left++;
+          right--;
+
+          // skip duplicates for left and right
+          while (left &lt; right &amp;&amp; nums[left] == nums[left - 1]) {
+            left++;
+          }
+          while (left &lt; right &amp;&amp; nums[right] == nums[right + 1]) {
+            right--;
+          }
+        }
+      }
+    }
+
+    return result;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>2</sup>)</span> — sorting is <span class="bigo">O(n log n)</span>, and the fixed loop plus inner two-pointer scan is <span class="bigo">O(n<sup>2</sup>)</span>.</li><li>Space: <span class="bigo">O(1)</span> extra (ignoring the output list and sort&#x27;s internal space).</li></ul>
+</div>
+<div class="callout c-dryrun"><div class="callout-h">🔎 Quick dry run</div>
+<p>Input: <code>nums = [-1, 0, 1, 2, -1, -4]</code></p>
+<p>After sorting: <code>[-4, -1, -1, 0, 1, 2]</code></p>
+<ul><li><code>i = 0</code> (<code>-4</code>): <code>left = 1</code> (<code>-1</code>), <code>right = 5</code> (<code>2</code>)</li><li>sums: <code>-3</code>, ... never reaches <code>0</code> (all too small when moving <code>left</code>, too large otherwise) → no triplet</li><li><code>i = 1</code> (<code>-1</code>): <code>left = 2</code> (<code>-1</code>), <code>right = 5</code> (<code>2</code>)</li><li><code>-1 + -1 + 2 = 0</code> → add <code>[-1, -1, 2]</code>, move both, skip dups</li><li><code>left = 3</code> (<code>0</code>), <code>right = 4</code> (<code>1</code>): <code>-1 + 0 + 1 = 0</code> → add <code>[-1, 0, 1]</code></li><li><code>i = 2</code> (<code>-1</code>): duplicate of previous fixed value → skip</li><li><code>i = 3</code> (<code>0</code>): <code>left = 4</code> (<code>1</code>), <code>right = 5</code> (<code>2</code>): sum <code>3 &gt; 0</code> → <code>right--</code> → pointers cross → none</li><li>Result: <code>[[-1, -1, 2], [-1, 0, 1]]</code></li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-4-container-with-most-water"><summary>Problem 4 — Container With Most Water</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/container-with-most-water/" target="_blank" rel="noopener">11. Container With Most Water</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given an integer array <code>height</code> where each element represents a vertical line at that index, pick <strong>two lines</strong> that together with the x-axis form a container. Return the <strong>maximum amount of water</strong> it can store.</p>
+<p>The water area between lines <code>i</code> and <code>j</code> is:</p>
+<p>$<span class="bigo">text{area} = min(height[i], height[j]) × (j - i)</span>$</p>
+<p>Example: <code>height = [1, 8, 6, 2, 5, 4, 8, 3, 7]</code> → <code>49</code> (between index <code>1</code> and <code>8</code>).</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>Start with the <strong>widest</strong> possible container: one pointer at each end. This maximizes the width term <code>(j - i)</code>.</p>
+<p>From there, the only way to *possibly* increase area is to find a <strong>taller</strong> line — because the height is capped by the <strong>shorter</strong> of the two lines. So:</p>
+<ul><li>always move the pointer at the <strong>shorter</strong> line inward,</li><li>moving the taller line can never help: width shrinks <strong>and</strong> the height stays capped by the same shorter line.</li></ul>
+<p>Each step throws away the shorter line (which can&#x27;t do better at any narrower width) and hunts for something taller.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>Move the pointer at the <strong>shorter</strong> line — this is the key insight.</li><li>Width <strong>always</strong> decreases as pointers close in, so height must grow to win.</li><li>Track the running maximum; the answer is not necessarily the last container.</li><li>On a tie (<code>height[left] == height[right]</code>), moving either pointer is fine.</li><li>Initialize the max to <code>0</code> — areas are never negative.</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Try every pair of lines and compute the area.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int maxArea(int[] height) {
+    int max = 0;
+
+    for (int i = 0; i &lt; height.length; i++) {
+      for (int j = i + 1; j &lt; height.length; j++) {
+        int area = Math.min(height[i], height[j]) * (j - i);
+        max = Math.max(max, area);
+      }
+    }
+
+    return max;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>2</sup>)</span></li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (opposite-ends two pointers)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public static int maxArea(int[] height) {
+      int left = 0;
+      int right = height.length - 1;
+      int area = 0;
+      while (left &lt; right) {
+          int h = Math.min(height[left], height[right]);
+          int l = right - left;
+          area = Math.max(area, h * l);
+          if (height[left] &gt; height[right]) right--;
+          else left++;
+      }
+      return area;
+  }</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span> — each pointer moves inward at most <code>n</code> times total.</li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<div class="callout c-dryrun"><div class="callout-h">🔎 Quick dry run</div>
+<p>Input: <code>height = [1, 8, 6, 2, 5, 4, 8, 3, 7]</code></p>
+<ul><li><code>left = 0</code> (<code>1</code>), <code>right = 8</code> (<code>7</code>): area <code>min(1,7) * 8 = 8</code> → shorter is left → <code>left++</code></li><li><code>left = 1</code> (<code>8</code>), <code>right = 8</code> (<code>7</code>): area <code>min(8,7) * 7 = 49</code> → shorter is right → <code>right--</code></li><li><code>left = 1</code> (<code>8</code>), <code>right = 7</code> (<code>3</code>): area <code>min(8,3) * 6 = 18</code> → <code>right--</code></li><li>... subsequent containers stay below <code>49</code></li><li>Result: <code>49</code></li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-5-trapping-rain-water"><summary>Problem 5 — Trapping Rain Water</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/trapping-rain-water/" target="_blank" rel="noopener">42. Trapping Rain Water</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given an array <code>height</code> representing an elevation map where each bar has width <code>1</code>, compute how much <strong>rainwater</strong> is trapped between the bars after it rains.</p>
+<p>Example: <code>height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]</code> → <code>6</code>.</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>The water sitting <strong>above any bar <code>i</code></strong> is bounded by the <strong>tallest wall on its left</strong> and the <strong>tallest wall on its right</strong>:</p>
+<p>$<span class="bigo">text{water}[i] = maxleft(0,; min(text{leftMax}[i], text{rightMax}[i]) - height[i]right)</span>$</p>
+<p>The shorter of the two surrounding walls decides the water level (water spills over the lower wall). Subtract the bar&#x27;s own height to get the trapped amount at that index.</p>
+<p>Two ways to get <code>leftMax</code> and <code>rightMax</code>:</p>
+<ul><li><strong>Precompute</strong> both as prefix/suffix arrays → simple, <span class="bigo">O(n)</span> space.</li><li><strong>Two pointers</strong> — realize that whichever side has the smaller *running* max is the bottleneck, so we can compute the answer on the fly with <span class="bigo">O(1)</span> space.</li></ul>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>Water at <code>i</code> depends on <code>min(leftMax, rightMax)</code>, not the immediate neighbors.</li><li>The <strong>shorter</strong> wall is always the limiting factor.</li><li>In the two-pointer version, move the pointer on the side with the <strong>smaller</strong> wall — that side&#x27;s answer is already fully determined.</li><li>Never let trapped water go negative (the <code>max(0, ...)</code> guard, though the min-minus-height stays ≥ 0 when computed correctly).</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>For each bar, scan left and right to find the tallest walls.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int trap(int[] height) {
+    int total = 0;
+
+    for (int i = 0; i &lt; height.length; i++) {
+      int leftMax = 0, rightMax = 0;
+
+      for (int l = 0; l &lt;= i; l++) {
+        leftMax = Math.max(leftMax, height[l]);
+      }
+      for (int r = i; r &lt; height.length; r++) {
+        rightMax = Math.max(rightMax, height[r]);
+      }
+
+      total += Math.min(leftMax, rightMax) - height[i];
+    }
+
+    return total;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>2</sup>)</span></li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<div class="callout c-better"><div class="callout-h">⚙️ Better approach (prefix/suffix max arrays)</div>
+<p>Precompute the tallest wall to the left and right of every index, then sum the trapped water in one pass.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int trap(int[] height) {
+    int total = 0;
+    int[] lmax = new int[height.length];
+    lmax[0] = height[0];
+    for (int i = 1; i &lt; lmax.length; i++) {
+      lmax[i] = Math.max(lmax[i - 1], height[i]);
+    }
+
+    int[] rmax = new int[height.length];
+    rmax[rmax.length - 1] = height[height.length - 1];
+    for (int i = rmax.length - 2; i &gt;= 0; i--) {
+      rmax[i] = Math.max(height[i], rmax[i + 1]);
+    }
+
+    for (int i = 0; i &lt; height.length; i++) {
+      total += Math.min(lmax[i], rmax[i]) - height[i];
+    }
+
+    return total;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span> — three linear passes.</li><li>Space: <span class="bigo">O(n)</span> — two auxiliary arrays.</li></ul>
+<p>This is a clean, easy-to-reason-about solution. The only thing it &quot;wastes&quot; is the <span class="bigo">O(n)</span> extra space, which the two-pointer version removes.</p>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (two pointers, <span class="bigo">O(1)</span> space)</div>
+<p>Keep a running <code>leftMax</code> and <code>rightMax</code>. Whichever side has the <strong>smaller</strong> wall is the bottleneck for its pointer, so its trapped water is fully determined — process it and step inward.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int trap(int[] height) {
+    int left = 0, right = height.length - 1;
+    int leftMax = 0, rightMax = 0;
+    int total = 0;
+
+    while (left &lt; right) {
+      if (height[left] &lt; height[right]) {
+        // left wall is the bottleneck
+        leftMax = Math.max(leftMax, height[left]);
+        total += leftMax - height[left];
+        left++;
+      } else {
+        // right wall is the bottleneck
+        rightMax = Math.max(rightMax, height[right]);
+        total += rightMax - height[right];
+        right--;
+      }
+    }
+
+    return total;
+  }
+}</code></pre></div>
+<p>Why it works: if <code>height[left] &lt; height[right]</code>, then <code>rightMax &gt;= height[right] &gt; height[left]</code>, so the left side&#x27;s water depends only on <code>leftMax</code> — we don&#x27;t even need to know the exact <code>rightMax</code> yet.</p>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span></li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<div class="callout c-dryrun"><div class="callout-h">🔎 Quick dry run</div>
+<p>Input: <code>height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]</code></p>
+<p>Using the prefix/suffix idea, the trapped water per index is:</p>
+<div class="code"><span class="code-tag">diagram</span><pre><code class="language-plaintext">index :  0  1  2  3  4  5  6  7  8  9 10 11
+height:  0  1  0  2  1  0  1  3  2  1  2  1
+water :  0  0  1  0  1  2  1  0  0  1  0  0</code></pre></div>
+<p>Sum of the water row = <code>1 + 1 + 2 + 1 + 1 = 6</code>.</p>
+</div>
+</div></details></main></div>
+<p class="pagefoot">NeetCode 150 · Java notes · built as I go</p>
+<script>
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;}
+function cap(txt){var c=el('div','viz-cap');c.appendChild(el('span','pulse'));c.appendChild(document.createTextNode(txt));return c;}
+function buildViz(){
+  var host=document.getElementById('heroViz'); if(!host)return;
+  var kind=host.getAttribute('data-viz');
+  if(kind==='twoptr') vizTwoPtr(host);
+  else if(kind==='window') vizWindow(host);
+  else if(kind==='stack') vizStack(host);
+  else if(kind==='hash') vizHash(host);
+}
+function vizTwoPtr(host){
+  host.innerHTML=''; host.appendChild(cap('Two pointers converging · target = 10'));
+  var nums=[1,3,4,6,8,10];
+  var row=el('div','cells'); row.style.position='relative'; row.style.paddingTop='22px'; row.style.paddingBottom='24px';
+  var cells=[]; nums.forEach(function(v){var c=el('div','cell',v);cells.push(c);row.appendChild(c);}); host.appendChild(row);
+  var read=el('div','readout'); host.appendChild(read);
+  var lp=el('div','ptr','L'); lp.style.color='var(--teal)'; lp.style.bottom='-2px';
+  var rp=el('div','ptr','R'); rp.style.color='var(--coral)'; rp.style.bottom='-2px';
+  cells[0].appendChild(lp); cells[5].appendChild(rp);
+  var steps=[[0,5],[0,4],[1,4],[1,3],[2,3]]; var k=0;
+  function frame(){
+    var L=steps[k][0],R=steps[k][1];
+    cells.forEach(function(c){c.classList.add('dim');c.style.borderColor='var(--hair)';});
+    cells[L].classList.remove('dim'); cells[R].classList.remove('dim');
+    cells[L].style.borderColor='var(--teal)'; cells[R].style.borderColor='var(--coral)';
+    cells[L].appendChild(lp); cells[R].appendChild(rp);
+    var s=nums[L]+nums[R];
+    if(s===10){read.innerHTML='nums[L] + nums[R] = '+nums[L]+' + '+nums[R]+' = <span class="hit">10 &#10003; found</span>';
+      cells[L].style.background='#ECFDF3'; cells[R].style.background='#ECFDF3';}
+    else{read.textContent='nums[L] + nums[R] = '+nums[L]+' + '+nums[R]+' = '+s+(s>10?'  > 10 -> R--':'  < 10 -> L++');}
+    k++; if(k>=steps.length){setTimeout(function(){k=0;cells.forEach(function(c){c.style.background='#fff';});frame();},1700);}
+    else setTimeout(frame,1300);
+  } frame();
+}
+function vizWindow(host){
+  host.innerHTML=''; host.appendChild(cap('Fixed window k = 3 · tracking max sum'));
+  var nums=[2,1,5,1,3,2];
+  var row=el('div','cells'); row.style.position='relative'; row.style.padding='6px 0';
+  var cells=[]; nums.forEach(function(v){var c=el('div','cell',v);cells.push(c);row.appendChild(c);});
+  var win=el('div','win'); win.style.width='160px'; win.style.left='0px'; row.appendChild(win); host.appendChild(row);
+  var read=el('div','readout'); host.appendChild(read);
+  var k=0,best=0;
+  function frame(){
+    var x=cells[k].offsetLeft; var w=cells[k+2].offsetLeft+cells[k+2].offsetWidth-x;
+    win.style.left=x+'px'; win.style.width=w+'px';
+    var s=nums[k]+nums[k+1]+nums[k+2]; if(k===0)best=0; best=Math.max(best,s);
+    read.innerHTML='window ['+nums[k]+','+nums[k+1]+','+nums[k+2]+'] sum = '+s+' · max so far = <span class="hit">'+best+'</span>';
+    k++; if(k>nums.length-3){setTimeout(function(){k=0;frame();},1600);} else setTimeout(frame,1300);
+  } setTimeout(frame,300);
+}
+function vizStack(host){
+  host.innerHTML=''; host.appendChild(cap('LIFO · push then pop'));
+  var wrap=el('div','stackwrap'); var col=el('div','stackcol'); wrap.appendChild(col);
+  var side=el('div','readout'); side.style.marginTop='0'; wrap.appendChild(side); host.appendChild(wrap);
+  var seq=[5,3,8,1],i=0,mode='push',boxes=[];
+  function frame(){
+    if(mode==='push'){
+      var b=el('div','sbox',seq[i]); col.appendChild(b); boxes.push(b);
+      side.innerHTML='push('+seq[i]+') -> top = <span class="hit">'+seq[i]+'</span>';
+      i++; if(i>=seq.length){mode='pop';} setTimeout(frame,750);
+    }else{
+      var b=boxes.pop();
+      if(b){var v=b.textContent;b.style.transition='all .3s';b.style.opacity='0';b.style.transform='translateY(-20px)';
+        setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b);},280);
+        side.innerHTML='pop() -> returns <span class="hit">'+v+'</span>';}
+      if(boxes.length===0){i=0;mode='push';setTimeout(frame,1200);} else setTimeout(frame,800);
+    }
+  } setTimeout(frame,400);
+}
+function vizHash(host){
+  host.innerHTML=''; host.appendChild(cap('Hashing · value % 5 -> bucket'));
+  var grid=el('div','bucketgrid'); var items=[];
+  for(var b=0;b<5;b++){var r=el('div','bucket');r.appendChild(el('div','blabel','bucket '+b));var it=el('div','items');items.push(it);r.appendChild(it);grid.appendChild(r);}
+  host.appendChild(grid); var read=el('div','readout'); host.appendChild(read);
+  var vals=[12,7,3,22,9,15,8],i=0;
+  function frame(){
+    var v=vals[i]; var b=v%5; var chip=el('div','chip',v); items[b].appendChild(chip);
+    read.innerHTML=v+' % 5 = <span class="hit">'+b+'</span> -> O(1) insert';
+    i++; if(i>=vals.length){setTimeout(function(){items.forEach(function(x){x.innerHTML='';});i=0;frame();},1700);} else setTimeout(frame,900);
+  } setTimeout(frame,300);
+}
+window.addEventListener('DOMContentLoaded',buildViz);
+</script></body></html>

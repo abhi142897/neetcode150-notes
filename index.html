@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeetCode 150 — Java Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F5F6F8;--card:#FFFFFF;--ink:#141B24;--muted:#5B6876;--hair:#E4E8EE;--accent:#4F46E5;--accent-d:#3F38C4;
+--disp:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.5;padding:56px 20px 90px}
+.wrap{max-width:780px;margin:0 auto}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,6vw,52px);line-height:1.03;margin:0 0 12px;letter-spacing:-.015em}
+.sub{color:var(--muted);font-size:16px;max-width:58ch;margin:0}
+.progress{margin-top:22px;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.bar{flex:1;height:8px;background:var(--hair);border-radius:99px;overflow:hidden;max-width:280px}
+.bar span{display:block;height:100%;width:22.2%;background:var(--accent);border-radius:99px}
+.seclabel{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:40px 0 14px;display:flex;align-items:center;gap:12px}
+.seclabel::after{content:"";flex:1;height:1px;background:var(--hair)}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s,box-shadow .15s}
+a.row:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px -12px rgba(79,70,229,.5);text-decoration:none}
+.idx{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--accent);width:26px;flex:none;text-align:right}
+.body{flex:1;min-width:0}
+.topic{font-family:var(--disp);font-weight:600;font-size:18px;margin:0 0 2px}
+.meta{color:var(--muted);font-size:13px;margin:0}
+.go{font-family:var(--mono);font-size:12px;color:var(--accent);border:1px solid var(--hair);border-radius:8px;padding:5px 10px;flex:none;transition:background .15s,color .15s,border-color .15s}
+a.row:hover .go{background:var(--accent);color:#fff;border-color:var(--accent)}
+.row.soon{opacity:.55}.row.soon .idx{color:var(--muted)}.row.soon .go{color:var(--muted);border-style:dashed}
+.foot{margin-top:46px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media(max-width:520px){body{padding:40px 14px 60px}.go{display:none}}
+</style></head><body>
+<div class="wrap"><header>
+<p class="kicker">Interview Prep · Java</p>
+<h1>NeetCode 150</h1>
+<p class="sub">Topic-wise notes for the NeetCode 150. Each topic: a data-structure primer with an animated visual, then every problem broken down — intuition, brute force, and the optimal approach with Java code.</p>
+<div class="progress"><span>4 / 18 topics</span><span class="bar"><span></span></span></div>
+</header>
+<p class="seclabel">Topics</p>
+<div class="list">
+<a class="row" href="arrays-hashing.html"><span class="idx">01</span>
+      <span class="body"><p class="topic">Arrays &amp; Hashing</p><p class="meta">9 problems · direct indexing, frequency maps, complement lookups</p></span>
+      <span class="go">Open&nbsp;&#8599;</span></a>
+<a class="row" href="two-pointers.html"><span class="idx">02</span>
+      <span class="body"><p class="topic">Two Pointers</p><p class="meta">5 problems · opposite ends, fast/slow, sort + scan</p></span>
+      <span class="go">Open&nbsp;&#8599;</span></a>
+<a class="row" href="sliding-window.html"><span class="idx">03</span>
+      <span class="body"><p class="topic">Sliding Window</p><p class="meta">6 problems · fixed &amp; variable windows, monotonic deque</p></span>
+      <span class="go">Open&nbsp;&#8599;</span></a>
+<a class="row" href="stack.html"><span class="idx">04</span>
+      <span class="body"><p class="topic">Stack</p><p class="meta">6 problems · LIFO, bracket matching, monotonic stack</p></span>
+      <span class="go">Open&nbsp;&#8599;</span></a>
+<div class="row soon"><span class="idx">05</span>
+      <span class="body"><p class="topic">Binary Search</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">06</span>
+      <span class="body"><p class="topic">Linked List</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">07</span>
+      <span class="body"><p class="topic">Trees</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">08</span>
+      <span class="body"><p class="topic">Tries</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">09</span>
+      <span class="body"><p class="topic">Heap / Priority Queue</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">10</span>
+      <span class="body"><p class="topic">Backtracking</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">11</span>
+      <span class="body"><p class="topic">Graphs</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">12</span>
+      <span class="body"><p class="topic">Advanced Graphs</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">13</span>
+      <span class="body"><p class="topic">1-D Dynamic Programming</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">14</span>
+      <span class="body"><p class="topic">2-D Dynamic Programming</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">15</span>
+      <span class="body"><p class="topic">Greedy</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">16</span>
+      <span class="body"><p class="topic">Intervals</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">17</span>
+      <span class="body"><p class="topic">Math &amp; Geometry</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+<div class="row soon"><span class="idx">18</span>
+      <span class="body"><p class="topic">Bit Manipulation</p><p class="meta">Coming soon</p></span>
+      <span class="go">Soon</span></div>
+</div>
+<p class="foot">Built as I go · more topics landing soon</p>
+</div></body></html>

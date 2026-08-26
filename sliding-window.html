@@ -1,0 +1,666 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Window — NeetCode 150 Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8; --card:#FFFFFF; --ink:#141B24; --muted:#5B6876; --hair:#E4E8EE;
+  --accent:#4F46E5; --accent-d:#3F38C4; --accent-soft:#EEF0FF;
+  --teal:#0E9C8E; --coral:#E5484D; --amber:#C7841A; --green:#12924F; --violet:#7C4DDB;
+  --disp:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.62;font-size:15.5px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:20;background:rgba(245,246,248,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--hair);padding:12px 20px;display:flex;align-items:center;gap:14px}
+.top .home{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.top .home:hover{color:var(--accent);text-decoration:none}
+.top .crumb{font-family:var(--disp);font-weight:600;font-size:15px}
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:36px;padding:28px 20px 100px}
+.toc{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:13px;padding-right:8px}
+.toc h4{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.toc a{display:block;color:var(--muted);padding:4px 10px;border-left:2px solid var(--hair);margin-left:2px;border-radius:0 6px 6px 0}
+.toc a:hover{color:var(--ink);background:var(--card);text-decoration:none}
+.toc a.prob{color:var(--accent-d);font-weight:500}
+.content{min-width:0;max-width:800px}
+.doc-title{font-family:var(--disp);font-weight:700;font-size:clamp(28px,5vw,40px);letter-spacing:-.015em;margin:0 0 6px}
+h2.sec{font-family:var(--disp);font-weight:600;font-size:23px;margin:44px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink);scroll-margin-top:80px}
+h3.sub{font-family:var(--disp);font-weight:600;font-size:17px;margin:24px 0 8px}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:22px}
+li{margin:5px 0}
+hr{border:none;border-top:1px solid var(--hair);margin:26px 0}
+strong{font-weight:600}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);color:var(--accent-d);padding:1px 6px;border-radius:5px}
+.bigo{font-family:var(--mono);font-size:.9em;background:#EEF6F4;color:var(--teal);padding:1px 6px;border-radius:5px;white-space:nowrap}
+blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;color:#2c3340}
+.tablewrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--hair);padding:8px 12px}
+th{background:var(--card);font-family:var(--disp);font-weight:600}
+tbody tr:nth-child(even){background:#FAFBFC}
+.code{position:relative;margin:14px 0;border:1px solid var(--hair);border-radius:12px;overflow:hidden;background:#0f1420}
+.code-tag{position:absolute;top:8px;right:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8891a8;z-index:2}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto}
+.code code{background:none;color:#e6e9f0;padding:0;font-size:13px;line-height:1.6;display:block}
+.code .language-plaintext{color:#cfe3df;white-space:pre}
+.callout{margin:16px 0;padding:14px 16px 4px;border-radius:12px;border:1px solid var(--hair);background:var(--card)}
+.callout-h{font-family:var(--disp);font-weight:600;font-size:15px;margin-bottom:2px}
+.callout.c-intuition{background:#FFFBEB;border-color:#F3E4B8}
+.callout.c-remember{background:#F3F0FF;border-color:#DDD3F7}
+.callout.c-optimal{background:#ECFDF3;border-color:#BEEBCF}
+.callout.c-optimal .callout-h{color:var(--green)}
+.callout.c-brute{background:#FBFBFC}
+.callout.c-better{background:#FBFBFC}
+.callout.c-dryrun{background:#EEF6FF;border-color:#CFE3FA}
+.callout.c-bug{background:#FEF2F2;border-color:#F6CDCE}
+.callout.c-bug .callout-h{color:var(--coral)}
+.callout.c-explain{background:transparent;border:none;padding:0}
+.callout.c-explain .callout-h{display:none}
+details.problem{margin:18px 0;border:1px solid var(--hair);border-radius:14px;background:var(--card);overflow:hidden;scroll-margin-top:80px}
+details.problem>summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:var(--disp);font-weight:600;font-size:18px;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,var(--accent-soft),transparent)}
+details.problem>summary::-webkit-details-marker{display:none}
+details.problem>summary::before{content:"▸";color:var(--accent);font-size:14px;transition:transform .18s}
+details.problem[open]>summary::before{transform:rotate(90deg)}
+.problem-body{padding:4px 20px 18px}
+.hero-viz{margin:18px 0 26px;background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:22px;min-height:180px}
+.viz-cap{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.viz-cap .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.cells{display:flex;gap:8px;flex-wrap:wrap}
+.cell{width:48px;height:48px;border-radius:10px;border:2px solid var(--hair);background:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:15px;position:relative;transition:all .4s ease}
+.cell.dim{opacity:.35}
+.ptr{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;font-weight:700;transition:all .5s cubic-bezier(.5,0,.3,1)}
+.readout{font-family:var(--mono);font-size:14px;margin-top:18px;color:var(--ink);min-height:20px}
+.readout .hit{color:var(--green);font-weight:700}
+.win{position:absolute;top:-4px;bottom:-4px;border:2.5px solid var(--accent);background:rgba(79,70,229,.10);border-radius:12px;transition:all .5s cubic-bezier(.5,0,.3,1);pointer-events:none}
+.stackwrap{display:flex;align-items:flex-end;gap:30px;min-height:210px}
+.stackcol{display:flex;flex-direction:column-reverse;gap:6px;min-height:200px;justify-content:flex-start;width:120px;border-left:2px solid var(--hair);border-right:2px solid var(--hair);border-bottom:3px solid var(--ink);padding:6px;border-radius:0 0 8px 8px}
+.sbox{height:40px;border-radius:8px;background:var(--accent-soft);border:2px solid var(--accent);color:var(--accent-d);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;animation:drop .35s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+.bucketgrid{display:flex;flex-direction:column;gap:8px}
+.bucket{display:flex;align-items:center;gap:10px}
+.bucket .blabel{font-family:var(--mono);font-size:12px;color:var(--muted);width:64px}
+.bucket .items{display:flex;gap:6px;min-height:36px;align-items:center}
+.chip{width:34px;height:34px;border-radius:8px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:13px;animation:drop .35s ease}
+.pagefoot{max-width:800px;margin:40px auto 0;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.toc{display:none}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>window.addEventListener('DOMContentLoaded',function(){try{document.querySelectorAll('code.language-java').forEach(function(b){hljs.highlightElement(b)});}catch(e){}});</script>
+
+</head><body>
+<div class="top"><a class="home" href="index.html">&larr; All topics</a><span class="crumb">Sliding Window</span></div>
+<div class="shell"><nav class="toc"><h4>On this page</h4><a class="sec" href="#s-underlying-concept">Underlying concept</a><a class="sec" href="#s-how-it-works">How it works</a><a class="sec" href="#s-how-to-visualize-it">How to visualize it</a><a class="sec" href="#s-traversal-and-time-complexity">Traversal and time complexity</a><a class="sec" href="#s-comparisons-with-similar-techniques">Comparisons with similar techniques</a><a class="sec" href="#s-when-to-use-sliding-window">When to use Sliding Window</a><a class="sec" href="#s-java-pattern-snippets">Java pattern snippets</a><a class="sec" href="#s-interview-gotchas-to-remember">Interview gotchas to remember</a><a class="sec" href="#s-problem-template-used-in-this-file">Problem template used in this file</a><a class="sec" href="#s-topic-wrap-up">Topic wrap-up</a><a class="prob" href="#p-problem-1-best-time-to-buy-and-sell-stock">Problem 1 — Best Time to Buy and Sell Stock</a><a class="prob" href="#p-problem-2-longest-substring-without-repeating-characters">Problem 2 — Longest Substring Without Repeating Characters</a><a class="prob" href="#p-problem-3-longest-repeating-character-replacement">Problem 3 — Longest Repeating Character Replacement</a><a class="prob" href="#p-problem-4-permutation-in-string">Problem 4 — Permutation in String</a><a class="prob" href="#p-problem-5-minimum-window-substring">Problem 5 — Minimum Window Substring</a><a class="prob" href="#p-problem-6-sliding-window-maximum">Problem 6 — Sliding Window Maximum</a></nav><main class="content"><h1 class="doc-title">Sliding Window (Java)</h1>
+<div class="hero-viz" id="heroViz" data-viz="window"></div>
+<p>This section is a quick refresher for the Sliding Window technique: maintaining a contiguous range (a &quot;window&quot;) over an array or string and updating a running state as the window slides, instead of recomputing from scratch.</p>
+<hr>
+<h2 class="sec" id="s-underlying-concept">Underlying concept</h2>
+<p>Sliding Window is a <strong>specialized two-pointer technique</strong>. Two indices, <code>left</code> and <code>right</code>, both move in the <strong>same direction</strong> and bound a contiguous sub-range <code>[left, right]</code>. As the window moves, a running state (sum, count, character frequency, max, etc.) is updated <strong>incrementally</strong> rather than recomputed.</p>
+<p>The pattern replaces many <span class="bigo">O(n · k)</span> or <span class="bigo">O(n<sup>2</sup>)</span> brute-force scans with an <span class="bigo">O(n)</span> pass, because each element is added to the window once and removed at most once.</p>
+<p>Most problems fall into one of two setups:</p>
+<ul><li><strong>Fixed-size window</strong>: the window width <code>k</code> is constant. <code>right</code> advances, and once the window reaches size <code>k</code>, <code>left</code> also advances so the width stays fixed.</li><li><strong>Variable-size window</strong>: the window grows by moving <code>right</code>, and shrinks by moving <code>left</code> whenever a constraint is violated (or to optimize for the best answer).</li></ul>
+<hr>
+<h2 class="sec" id="s-how-it-works">How it works</h2>
+<h3 class="sub">Fixed-size window</h3>
+<p>Expand until the window has <code>k</code> elements, record the answer, then slide by adding the incoming element and removing the outgoing one.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int windowSum = 0;
+for (int right = 0; right &lt; n; right++) {
+    windowSum += arr[right];          // add incoming element
+
+    if (right &gt;= k - 1) {
+        // window [right - k + 1 .. right] is valid, size k
+        // record answer using windowSum
+        windowSum -= arr[right - k + 1]; // remove outgoing element
+    }
+}</code></pre></div>
+<h3 class="sub">Variable-size window</h3>
+<p>Grow the window with <code>right</code>. Whenever the window becomes invalid, shrink it from the left until it is valid again. Track the best answer along the way.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int left = 0;
+for (int right = 0; right &lt; n; right++) {
+    // include arr[right] in the window state
+
+    while (/* window is invalid */) {
+        // remove arr[left] from the window state
+        left++;
+    }
+
+    // window [left .. right] is now valid
+    // update the answer (e.g. max length = right - left + 1)
+}</code></pre></div>
+<p>The key insight: <code>left</code> never moves backward, so even though there is a nested <code>while</code>, each pointer traverses the array at most once → linear total work.</p>
+<hr>
+<h2 class="sec" id="s-how-to-visualize-it">How to visualize it</h2>
+<h3 class="sub">Fixed-size window (max sum of size k = 3)</h3>
+<p><code>nums = [2, 1, 5, 1, 3, 2]</code>, <code>k = 3</code></p>
+<div class="code"><span class="code-tag">diagram</span><pre><code class="language-plaintext">[2  1  5] 1  3  2   → sum = 8
+ 2 [1  5  1] 3  2   → sum = 7  (−2, +1)
+ 2  1 [5  1  3] 2   → sum = 9  (−1, +3)  ← best
+ 2  1  5 [1  3  2]  → sum = 6  (−5, +2)</code></pre></div>
+<p>Only two arithmetic ops per slide (one add, one subtract) instead of re-summing <code>k</code> elements.</p>
+<h3 class="sub">Variable-size window (longest substring, no repeats)</h3>
+<p><code>s = &quot;abcabcbb&quot;</code></p>
+<div class="code"><span class="code-tag">diagram</span><pre><code class="language-plaintext">a               window &quot;a&quot;      len 1
+ab              window &quot;ab&quot;     len 2
+abc             window &quot;abc&quot;    len 3  ← best so far
+abca → &#x27;a&#x27; dup  shrink to &quot;bca&quot; len 3
+...</code></pre></div>
+<p>Think: <strong><code>right</code> expands to explore</strong>, <strong><code>left</code> contracts to stay valid</strong>.</p>
+<hr>
+<h2 class="sec" id="s-traversal-and-time-complexity">Traversal and time complexity</h2>
+<div class="tablewrap"><table><thead><tr><th style="text-align:left">Setup</th><th style="text-align:right">Typical time</th><th style="text-align:right">Typical space</th><th style="text-align:left">Notes</th></tr></thead><tbody><tr><td style="text-align:left">Fixed-size window</td><td style="text-align:right"><span class="bigo">O(n)</span></td><td style="text-align:right"><span class="bigo">O(1)</span></td><td style="text-align:left">Slide with add/remove</td></tr><tr><td style="text-align:left">Variable-size window</td><td style="text-align:right"><span class="bigo">O(n)</span></td><td style="text-align:right"><span class="bigo">O(1)</span>–<span class="bigo">O(k)</span></td><td style="text-align:left">Amortized: each index enters/leaves once</td></tr><tr><td style="text-align:left">Window + frequency map</td><td style="text-align:right"><span class="bigo">O(n)</span></td><td style="text-align:right"><span class="bigo">O(k)</span></td><td style="text-align:left"><code>k</code> = distinct chars / alphabet size</td></tr><tr><td style="text-align:left">Window + monotonic deque</td><td style="text-align:right"><span class="bigo">O(n)</span></td><td style="text-align:right"><span class="bigo">O(k)</span></td><td style="text-align:left">Sliding window max/min</td></tr></tbody></table></div>
+<p>Key point: both pointers move only forward and never reset, so the total number of pointer moves is at most <code>2n</code>.</p>
+<hr>
+<h2 class="sec" id="s-comparisons-with-similar-techniques">Comparisons with similar techniques</h2>
+<h3 class="sub">Sliding Window vs Two Pointers</h3>
+<ul><li><strong>Two Pointers</strong> (opposite ends) move <strong>toward each other</strong>; there is no &quot;window state&quot; being maintained incrementally.</li><li><strong>Sliding Window</strong> pointers move in the <strong>same direction</strong> and maintain a running state over a contiguous range.</li></ul>
+<h3 class="sub">Sliding Window vs Brute force</h3>
+<ul><li><strong>Brute force</strong>: recompute the state for every sub-array/sub-string → <span class="bigo">O(n<sup>2</sup>)</span> or <span class="bigo">O(n · k)</span>.</li><li><strong>Sliding Window</strong>: reuse the previous window&#x27;s state, adjusting only for the delta → <span class="bigo">O(n)</span>.</li></ul>
+<h3 class="sub">Sliding Window vs Prefix Sum</h3>
+<ul><li><strong>Prefix Sum</strong> precomputes cumulative totals to answer arbitrary range queries in <span class="bigo">O(1)</span>, using <span class="bigo">O(n)</span> extra space.</li><li><strong>Sliding Window</strong> never stores all prefixes; it keeps only the current window&#x27;s state in <span class="bigo">O(1)</span>–<span class="bigo">O(k)</span> space, but only works when the range moves monotonically.</li></ul>
+<hr>
+<h2 class="sec" id="s-when-to-use-sliding-window">When to use Sliding Window</h2>
+<p>Reach for this technique when the prompt involves:</p>
+<ul><li>A <strong>contiguous</strong> sub-array or sub-string (order matters, no reordering).</li><li>Asking for a <strong>max/min/longest/shortest/count</strong> over such ranges.</li><li>A fixed window size <code>k</code>, or a constraint that can be tightened by shrinking from the left.</li><li>Running aggregates: sum, average, distinct-count, frequency, max/min.</li></ul>
+<h3 class="sub">Rule of thumb</h3>
+<ul><li>Fixed width <code>k</code> given → <strong>fixed-size window</strong>.</li><li>&quot;Longest/shortest range satisfying a condition&quot; → <strong>variable-size window</strong> (expand right, shrink left).</li><li>Need per-window max/min efficiently → add a <strong>monotonic deque</strong>.</li><li>Sub-sequence (not contiguous) or reordering allowed → sliding window does <strong>not</strong> apply.</li></ul>
+<hr>
+<h2 class="sec" id="s-java-pattern-snippets">Java pattern snippets</h2>
+<h3 class="sub">Fixed-size window (max sum of size k)</h3>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int windowSum = 0, best = Integer.MIN_VALUE;
+for (int right = 0; right &lt; nums.length; right++) {
+    windowSum += nums[right];
+    if (right &gt;= k - 1) {
+        best = Math.max(best, windowSum);
+        windowSum -= nums[right - k + 1];
+    }
+}</code></pre></div>
+<h3 class="sub">Variable-size window (longest valid range)</h3>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">int left = 0, best = 0;
+Map&lt;Character, Integer&gt; count = new HashMap&lt;&gt;();
+for (int right = 0; right &lt; s.length(); right++) {
+    char c = s.charAt(right);
+    count.merge(c, 1, Integer::sum);
+
+    while (/* window invalid, e.g. count.get(c) &gt; 1 */) {
+        char leftChar = s.charAt(left);
+        count.merge(leftChar, -1, Integer::sum);
+        left++;
+    }
+
+    best = Math.max(best, right - left + 1);
+}</code></pre></div>
+<h3 class="sub">Sliding window maximum (monotonic deque)</h3>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;(); // stores indices, values decreasing
+for (int right = 0; right &lt; nums.length; right++) {
+    // drop indices that fell out of the window
+    if (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= right - k) {
+        dq.pollFirst();
+    }
+    // maintain decreasing order
+    while (!dq.isEmpty() &amp;&amp; nums[dq.peekLast()] &lt; nums[right]) {
+        dq.pollLast();
+    }
+    dq.offerLast(right);
+    // dq.peekFirst() is the max of the current window
+}</code></pre></div>
+<hr>
+<h2 class="sec" id="s-interview-gotchas-to-remember">Interview gotchas to remember</h2>
+<ul><li>Decide <strong>fixed vs variable</strong> window first — it dictates the whole loop shape.</li><li>For variable windows, make sure the shrink <code>while</code> always makes progress so <code>left</code> can&#x27;t overshoot <code>right</code>.</li><li>Update the answer at the <strong>right moment</strong>: for &quot;longest valid&quot; update *after* shrinking; for &quot;shortest valid&quot; update *inside/after* the shrink loop.</li><li>Keep the window state in sync: every element added on the right must be removable on the left with the exact inverse operation.</li><li>For character problems, a fixed <code>int[26]</code> or <code>int[128]</code> array is faster than a <code>HashMap</code>.</li><li>Integer overflow: use <code>long</code> for large running sums.</li></ul>
+<hr>
+<h2 class="sec" id="s-problem-template-used-in-this-file">Problem template used in this file</h2>
+<p>Each problem section follows this structure:</p>
+<ol><li>Explanation</li><li>Intuition</li><li>Things to remember</li><li>Brute force</li><li>Optimal approach (Java code + complexity)</li></ol>
+<hr>
+<details class="problem" open id="p-problem-1-best-time-to-buy-and-sell-stock"><summary>Problem 1 — Best Time to Buy and Sell Stock</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener">121. Best Time to Buy and Sell Stock</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given an array <code>prices</code> where <code>prices[i]</code> is the price of a stock on day <code>i</code>, choose one day to buy and a <strong>later</strong> day to sell to maximize profit. If no profit is possible, return <code>0</code>.</p>
+<p>Example: <code>prices = [7, 1, 5, 3, 6, 4]</code> → buy at <code>1</code>, sell at <code>6</code>, profit <code>5</code>.</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>Think of a window whose <strong>left edge is the cheapest day seen so far</strong> and whose right edge scans forward. For each right day, the best profit ending there is <code>price[right] - minSoFar</code>. Keep the running minimum (the buy day) and the running best profit.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>The buy must come strictly <strong>before</strong> the sell.</li><li>A single pass is enough; you never need nested loops.</li><li>If prices only fall, the answer is <code>0</code> (never sell at a loss).</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Check every pair <code>(buy, sell)</code> with <code>buy &lt; sell</code>.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int maxProfit(int[] prices) {
+    int best = 0;
+    for (int i = 0; i &lt; prices.length; i++) {
+      for (int j = i + 1; j &lt; prices.length; j++) {
+        best = Math.max(best, prices[j] - prices[i]);
+      }
+    }
+    return best;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>2</sup>)</span></li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (sliding window / running min)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int maxProfit(int[] prices) {
+    int minPrice = Integer.MAX_VALUE;
+    int best = 0;
+
+    for (int price : prices) {
+      if (price &lt; minPrice) {
+        minPrice = price;            // move the &quot;buy&quot; edge
+      } else {
+        best = Math.max(best, price - minPrice);
+      }
+    }
+
+    return best;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span></li><li>Space: <span class="bigo">O(1)</span></li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-2-longest-substring-without-repeating-characters"><summary>Problem 2 — Longest Substring Without Repeating Characters</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener">3. Longest Substring Without Repeating Characters</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given a string <code>s</code>, find the length of the longest substring that contains <strong>no repeated characters</strong>.</p>
+<p>Example: <code>s = &quot;abcabcbb&quot;</code> → <code>&quot;abc&quot;</code> → length <code>3</code>.</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>Grow a window to the right, adding characters. The moment a duplicate appears, shrink from the left until the duplicate is gone. The window always holds a substring with all-unique characters, and its maximum width is the answer.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>Track character presence with a <code>Set</code> or last-seen index map.</li><li>When shrinking, remove exactly the left characters that caused the conflict.</li><li>Update the best length <strong>after</strong> the window is made valid.</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Check every substring for uniqueness.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int lengthOfLongestSubstring(String s) {
+    int best = 0;
+    for (int i = 0; i &lt; s.length(); i++) {
+      Set&lt;Character&gt; seen = new HashSet&lt;&gt;();
+      for (int j = i; j &lt; s.length(); j++) {
+        if (!seen.add(s.charAt(j))) break;
+        best = Math.max(best, j - i + 1);
+      }
+    }
+    return best;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>2</sup>)</span></li><li>Space: <span class="bigo">O(min(n, alphabet))</span></li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (variable window with a set)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int lengthOfLongestSubstring(String s) {
+    Set&lt;Character&gt; window = new HashSet&lt;&gt;();
+    int left = 0, best = 0;
+
+    for (int right = 0; right &lt; s.length(); right++) {
+      char c = s.charAt(right);
+      while (window.contains(c)) {
+        window.remove(s.charAt(left));
+        left++;
+      }
+      window.add(c);
+      best = Math.max(best, right - left + 1);
+    }
+
+    return best;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span></li><li>Space: <span class="bigo">O(min(n, alphabet))</span></li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-3-longest-repeating-character-replacement"><summary>Problem 3 — Longest Repeating Character Replacement</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/longest-repeating-character-replacement/" target="_blank" rel="noopener">424. Longest Repeating Character Replacement</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given a string <code>s</code> (uppercase letters) and an integer <code>k</code>, you may replace at most <code>k</code> characters with any letter. Return the length of the longest substring containing a <strong>single repeated letter</strong> after doing so.</p>
+<p>Example: <code>s = &quot;AABABBA&quot;</code>, <code>k = 1</code> → <code>&quot;AABA&quot;</code> or <code>&quot;ABBB&quot;</code> → length <code>4</code>.</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>A window is valid if <code>(windowLength - countOfMostFrequentChar) &lt;= k</code>, i.e. the non-majority characters can all be replaced within the budget <code>k</code>. Expand right; if the window becomes invalid, shrink from the left.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>Maintain a frequency array <code>int[26]</code> and track <code>maxFreq</code> (the count of the most frequent char in the window).</li><li><code>windowLen - maxFreq</code> is the number of characters that must be replaced.</li><li><code>maxFreq</code> does not need to be perfectly recomputed on shrink; the window never shrinks below the best size, which keeps the answer correct.</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Try every substring, count the most frequent char, and check the replacement budget.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int characterReplacement(String s, int k) {
+    int best = 0;
+    for (int i = 0; i &lt; s.length(); i++) {
+      int[] freq = new int[26];
+      int maxFreq = 0;
+      for (int j = i; j &lt; s.length(); j++) {
+        maxFreq = Math.max(maxFreq, ++freq[s.charAt(j) - &#x27;A&#x27;]);
+        int len = j - i + 1;
+        if (len - maxFreq &lt;= k) best = Math.max(best, len);
+      }
+    }
+    return best;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>2</sup>)</span></li><li>Space: <span class="bigo">O(1)</span> (26-sized array)</li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (variable window with frequency count)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int characterReplacement(String s, int k) {
+    int[] freq = new int[26];
+    int left = 0, maxFreq = 0, best = 0;
+
+    for (int right = 0; right &lt; s.length(); right++) {
+      maxFreq = Math.max(maxFreq, ++freq[s.charAt(right) - &#x27;A&#x27;]);
+
+      while ((right - left + 1) - maxFreq &gt; k) {
+        freq[s.charAt(left) - &#x27;A&#x27;]--;
+        left++;
+      }
+
+      best = Math.max(best, right - left + 1);
+    }
+
+    return best;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span></li><li>Space: <span class="bigo">O(1)</span> (26-sized array)</li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-4-permutation-in-string"><summary>Problem 4 — Permutation in String</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/permutation-in-string/" target="_blank" rel="noopener">567. Permutation in String</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given two strings <code>s1</code> and <code>s2</code>, return <code>true</code> if <code>s2</code> contains a <strong>permutation</strong> of <code>s1</code> as a contiguous substring.</p>
+<p>Example: <code>s1 = &quot;ab&quot;</code>, <code>s2 = &quot;eidbaooo&quot;</code> → <code>true</code> (<code>&quot;ba&quot;</code> is a permutation of <code>&quot;ab&quot;</code>).</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>A permutation of <code>s1</code> is any substring of <code>s2</code> of length <code>s1.length()</code> with the <strong>exact same character counts</strong>. Slide a fixed-size window of length <code>s1.length()</code> across <code>s2</code> and compare frequency signatures.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>This is a <strong>fixed-size</strong> window of width <code>s1.length()</code>.</li><li>Keep <code>window</code> in sync by adding the char at <code>i</code> and removing the char at <code>i - m</code> once <code>i &gt;= m</code>, so it always holds exactly the last <code>m</code> characters.</li><li>Only start comparing once the first full window is formed (<code>i &gt;= m - 1</code>).</li><li><code>Arrays.equals(need, window)</code> is an <span class="bigo">O(26)</span> = <span class="bigo">O(1)</span> check; you can optimize to a <code>matches</code> counter if you want to avoid re-scanning all 26 slots each slide.</li><li>Return early as soon as a match is found.</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>For each window, sort or count characters and compare with <code>s1</code>.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public boolean checkInclusion(String s1, String s2) {
+    int n = s1.length();
+    int[] need = new int[26];
+    for (char c : s1.toCharArray()) need[c - &#x27;a&#x27;]++;
+
+    for (int i = 0; i + n &lt;= s2.length(); i++) {
+      int[] win = new int[26];
+      for (int j = i; j &lt; i + n; j++) win[s2.charAt(j) - &#x27;a&#x27;]++;
+      if (Arrays.equals(need, win)) return true;
+    }
+    return false;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n · m)</span></li><li>Space: <span class="bigo">O(1)</span> (26-sized arrays)</li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (fixed window + frequency compare)</div>
+<p>Keep a <code>need</code> count for <code>s1</code> and a rolling <code>window</code> count for the current <code>m</code>-wide slice of <code>s2</code>. On every step add the incoming character and, once the window is full, drop the outgoing one — so <code>window</code> always describes exactly the last <code>m</code> characters. Whenever the two frequency arrays match, we&#x27;ve found a permutation.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public boolean checkInclusion(String s1, String s2) {
+    int m = s1.length(), n = s2.length();
+    if (m &gt; n) return false;
+
+    int[] need = new int[26];
+    int[] window = new int[26];
+    for (char c : s1.toCharArray()) {
+      need[c - &#x27;a&#x27;]++;
+    }
+
+    for (int i = 0; i &lt; n; i++) {
+      window[s2.charAt(i) - &#x27;a&#x27;]++;        // add incoming char
+      if (i &gt;= m) {
+        window[s2.charAt(i - m) - &#x27;a&#x27;]--;  // remove outgoing char once window exceeds size m
+      }
+
+      if (i &gt;= m - 1 &amp;&amp; Arrays.equals(need, window)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n · 26)</span> = <span class="bigo">O(n)</span> (each <code>Arrays.equals</code> scans 26 slots)</li><li>Space: <span class="bigo">O(1)</span> (26-sized arrays)</li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-5-minimum-window-substring"><summary>Problem 5 — Minimum Window Substring</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/minimum-window-substring/" target="_blank" rel="noopener">76. Minimum Window Substring</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given strings <code>s</code> and <code>t</code>, return the <strong>smallest</strong> substring of <code>s</code> that contains every character of <code>t</code> (including duplicates). If none exists, return <code>&quot;&quot;</code>.</p>
+<p>Example: <code>s = &quot;ADOBECODEBANC&quot;</code>, <code>t = &quot;ABC&quot;</code> → <code>&quot;BANC&quot;</code>.</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>Expand the window to the right until it contains all required characters. Then shrink from the left as far as possible while still valid, recording the smallest window each time it becomes valid. This is the classic &quot;expand to satisfy, contract to minimize&quot; variable window.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>Track how many required characters are still missing with a <code>have</code> vs <code>need</code> counter.</li><li>The window is valid when <code>have == need</code> (distinct requirements satisfied with counts).</li><li>Record the best window <strong>while shrinking</strong>, since we want the shortest valid one.</li><li>Handle duplicates in <code>t</code> correctly (counts, not just presence).</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Check every substring and verify it covers <code>t</code>.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public String minWindow(String s, String t) {
+    int[] need = new int[128];
+    for (char c : t.toCharArray()) need[c]++;
+
+    String best = &quot;&quot;;
+    for (int i = 0; i &lt; s.length(); i++) {
+      for (int j = i; j &lt; s.length(); j++) {
+        int[] win = new int[128];
+        for (int x = i; x &lt;= j; x++) win[s.charAt(x)]++;
+        boolean ok = true;
+        for (char c : t.toCharArray()) {
+          if (win[c] &lt; need[c]) { ok = false; break; }
+        }
+        if (ok &amp;&amp; (best.isEmpty() || j - i + 1 &lt; best.length())) {
+          best = s.substring(i, j + 1);
+        }
+      }
+    }
+    return best;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n<sup>3</sup>)</span> (or <span class="bigo">O(n<sup>2</sup>)</span> with incremental counts)</li><li>Space: <span class="bigo">O(1)</span> (128-sized arrays)</li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (variable window + need/have counters)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public String minWindow(String s, String t) {
+    if (s.length() &lt; t.length() || t.isEmpty()) return &quot;&quot;;
+
+    int[] need = new int[128];
+    for (char c : t.toCharArray()) need[c]++;
+
+    int required = t.length();      // total chars still needed (with duplicates)
+    int left = 0, bestLen = Integer.MAX_VALUE, bestStart = 0;
+
+    for (int right = 0; right &lt; s.length(); right++) {
+      char c = s.charAt(right);
+      if (need[c] &gt; 0) required--;
+      need[c]--;
+
+      while (required == 0) {        // window covers t → try to shrink
+        if (right - left + 1 &lt; bestLen) {
+          bestLen = right - left + 1;
+          bestStart = left;
+        }
+        char lc = s.charAt(left);
+        need[lc]++;
+        if (need[lc] &gt; 0) required++;
+        left++;
+      }
+    }
+
+    return bestLen == Integer.MAX_VALUE ? &quot;&quot; : s.substring(bestStart, bestStart + bestLen);
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n + m)</span></li><li>Space: <span class="bigo">O(1)</span> (128-sized array)</li></ul>
+</div>
+<hr>
+</div></details>
+<details class="problem" open id="p-problem-6-sliding-window-maximum"><summary>Problem 6 — Sliding Window Maximum</summary><div class="problem-body">
+<p>LeetCode: <a href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank" rel="noopener">239. Sliding Window Maximum</a></p>
+<div class="callout c-explain"><div class="callout-h"> Explanation</div>
+<p>Given an array <code>nums</code> and a window size <code>k</code>, return an array of the <strong>maximum</strong> value in each contiguous window of size <code>k</code> as it slides from left to right.</p>
+<p>Example: <code>nums = [1, 3, -1, -3, 5, 3, 6, 7]</code>, <code>k = 3</code> → <code>[3, 3, 5, 5, 6, 7]</code>.</p>
+</div>
+<div class="callout c-intuition"><div class="callout-h">💡 Intuition</div>
+<p>Naively scanning each window costs <span class="bigo">O(n · k)</span>. Instead, keep a <strong>monotonic decreasing deque</strong> of indices: the front always holds the index of the current window&#x27;s maximum. When a bigger element arrives, all smaller elements behind it are useless and get discarded.</p>
+</div>
+<div class="callout c-remember"><div class="callout-h">📌 Things to remember</div>
+<ul><li>Store <strong>indices</strong>, not values, so you can tell when the front leaves the window.</li><li>Pop from the <strong>front</strong> when its index falls outside <code>[right - k + 1, right]</code>.</li><li>Pop from the <strong>back</strong> while the incoming value is greater — those can never be a future max.</li><li>Only start recording answers once the first full window is formed (<code>right &gt;= k - 1</code>).</li></ul>
+</div>
+<div class="callout c-brute"><div class="callout-h">🐢 Brute force approach</div>
+<p>Scan every window and take its max.</p>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int[] maxSlidingWindow(int[] nums, int k) {
+    int n = nums.length;
+    int[] res = new int[n - k + 1];
+    for (int i = 0; i + k &lt;= n; i++) {
+      int max = nums[i];
+      for (int j = i; j &lt; i + k; j++) max = Math.max(max, nums[j]);
+      res[i] = max;
+    }
+    return res;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n · k)</span></li><li>Space: <span class="bigo">O(1)</span> (excluding output)</li></ul>
+</div>
+<div class="callout c-optimal"><div class="callout-h">⚡ Optimal approach (monotonic deque)</div>
+<div class="code"><span class="code-tag">Java</span><pre><code class="language-java">class Solution {
+  public int[] maxSlidingWindow(int[] nums, int k) {
+    int n = nums.length;
+    int[] res = new int[n - k + 1];
+    Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;(); // indices, values decreasing
+
+    for (int right = 0; right &lt; n; right++) {
+      // drop indices outside the window
+      if (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= right - k) {
+        dq.pollFirst();
+      }
+      // keep the deque decreasing
+      while (!dq.isEmpty() &amp;&amp; nums[dq.peekLast()] &lt; nums[right]) {
+        dq.pollLast();
+      }
+      dq.offerLast(right);
+
+      if (right &gt;= k - 1) {
+        res[right - k + 1] = nums[dq.peekFirst()];
+      }
+    }
+
+    return res;
+  }
+}</code></pre></div>
+<p>Complexity:</p>
+<ul><li>Time: <span class="bigo">O(n)</span> (each index is pushed and popped at most once)</li><li>Space: <span class="bigo">O(k)</span></li></ul>
+</div>
+<hr>
+</div></details>
+<h2 class="sec" id="s-topic-wrap-up">Topic wrap-up</h2>
+<ul><li>Sliding Window turns &quot;scan every sub-array/sub-string&quot; into a single linear pass by reusing the previous window&#x27;s state.</li><li><strong>Fixed-size</strong>: keep width <code>k</code> constant; slide with one add and one remove.</li><li><strong>Variable-size</strong>: expand with <code>right</code>, shrink with <code>left</code> on constraint violation; update the answer at the correct moment (longest → after shrink, shortest → during shrink).</li><li>Add a <strong>frequency array/map</strong> for character-count problems, and a <strong>monotonic deque</strong> for per-window max/min.</li><li>Always verify the range must be <strong>contiguous</strong> — if reordering or gaps are allowed, sliding window is the wrong tool.</li></ul></main></div>
+<p class="pagefoot">NeetCode 150 · Java notes · built as I go</p>
+<script>
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;}
+function cap(txt){var c=el('div','viz-cap');c.appendChild(el('span','pulse'));c.appendChild(document.createTextNode(txt));return c;}
+function buildViz(){
+  var host=document.getElementById('heroViz'); if(!host)return;
+  var kind=host.getAttribute('data-viz');
+  if(kind==='twoptr') vizTwoPtr(host);
+  else if(kind==='window') vizWindow(host);
+  else if(kind==='stack') vizStack(host);
+  else if(kind==='hash') vizHash(host);
+}
+function vizTwoPtr(host){
+  host.innerHTML=''; host.appendChild(cap('Two pointers converging · target = 10'));
+  var nums=[1,3,4,6,8,10];
+  var row=el('div','cells'); row.style.position='relative'; row.style.paddingTop='22px'; row.style.paddingBottom='24px';
+  var cells=[]; nums.forEach(function(v){var c=el('div','cell',v);cells.push(c);row.appendChild(c);}); host.appendChild(row);
+  var read=el('div','readout'); host.appendChild(read);
+  var lp=el('div','ptr','L'); lp.style.color='var(--teal)'; lp.style.bottom='-2px';
+  var rp=el('div','ptr','R'); rp.style.color='var(--coral)'; rp.style.bottom='-2px';
+  cells[0].appendChild(lp); cells[5].appendChild(rp);
+  var steps=[[0,5],[0,4],[1,4],[1,3],[2,3]]; var k=0;
+  function frame(){
+    var L=steps[k][0],R=steps[k][1];
+    cells.forEach(function(c){c.classList.add('dim');c.style.borderColor='var(--hair)';});
+    cells[L].classList.remove('dim'); cells[R].classList.remove('dim');
+    cells[L].style.borderColor='var(--teal)'; cells[R].style.borderColor='var(--coral)';
+    cells[L].appendChild(lp); cells[R].appendChild(rp);
+    var s=nums[L]+nums[R];
+    if(s===10){read.innerHTML='nums[L] + nums[R] = '+nums[L]+' + '+nums[R]+' = <span class="hit">10 &#10003; found</span>';
+      cells[L].style.background='#ECFDF3'; cells[R].style.background='#ECFDF3';}
+    else{read.textContent='nums[L] + nums[R] = '+nums[L]+' + '+nums[R]+' = '+s+(s>10?'  > 10 -> R--':'  < 10 -> L++');}
+    k++; if(k>=steps.length){setTimeout(function(){k=0;cells.forEach(function(c){c.style.background='#fff';});frame();},1700);}
+    else setTimeout(frame,1300);
+  } frame();
+}
+function vizWindow(host){
+  host.innerHTML=''; host.appendChild(cap('Fixed window k = 3 · tracking max sum'));
+  var nums=[2,1,5,1,3,2];
+  var row=el('div','cells'); row.style.position='relative'; row.style.padding='6px 0';
+  var cells=[]; nums.forEach(function(v){var c=el('div','cell',v);cells.push(c);row.appendChild(c);});
+  var win=el('div','win'); win.style.width='160px'; win.style.left='0px'; row.appendChild(win); host.appendChild(row);
+  var read=el('div','readout'); host.appendChild(read);
+  var k=0,best=0;
+  function frame(){
+    var x=cells[k].offsetLeft; var w=cells[k+2].offsetLeft+cells[k+2].offsetWidth-x;
+    win.style.left=x+'px'; win.style.width=w+'px';
+    var s=nums[k]+nums[k+1]+nums[k+2]; if(k===0)best=0; best=Math.max(best,s);
+    read.innerHTML='window ['+nums[k]+','+nums[k+1]+','+nums[k+2]+'] sum = '+s+' · max so far = <span class="hit">'+best+'</span>';
+    k++; if(k>nums.length-3){setTimeout(function(){k=0;frame();},1600);} else setTimeout(frame,1300);
+  } setTimeout(frame,300);
+}
+function vizStack(host){
+  host.innerHTML=''; host.appendChild(cap('LIFO · push then pop'));
+  var wrap=el('div','stackwrap'); var col=el('div','stackcol'); wrap.appendChild(col);
+  var side=el('div','readout'); side.style.marginTop='0'; wrap.appendChild(side); host.appendChild(wrap);
+  var seq=[5,3,8,1],i=0,mode='push',boxes=[];
+  function frame(){
+    if(mode==='push'){
+      var b=el('div','sbox',seq[i]); col.appendChild(b); boxes.push(b);
+      side.innerHTML='push('+seq[i]+') -> top = <span class="hit">'+seq[i]+'</span>';
+      i++; if(i>=seq.length){mode='pop';} setTimeout(frame,750);
+    }else{
+      var b=boxes.pop();
+      if(b){var v=b.textContent;b.style.transition='all .3s';b.style.opacity='0';b.style.transform='translateY(-20px)';
+        setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b);},280);
+        side.innerHTML='pop() -> returns <span class="hit">'+v+'</span>';}
+      if(boxes.length===0){i=0;mode='push';setTimeout(frame,1200);} else setTimeout(frame,800);
+    }
+  } setTimeout(frame,400);
+}
+function vizHash(host){
+  host.innerHTML=''; host.appendChild(cap('Hashing · value % 5 -> bucket'));
+  var grid=el('div','bucketgrid'); var items=[];
+  for(var b=0;b<5;b++){var r=el('div','bucket');r.appendChild(el('div','blabel','bucket '+b));var it=el('div','items');items.push(it);r.appendChild(it);grid.appendChild(r);}
+  host.appendChild(grid); var read=el('div','readout'); host.appendChild(read);
+  var vals=[12,7,3,22,9,15,8],i=0;
+  function frame(){
+    var v=vals[i]; var b=v%5; var chip=el('div','chip',v); items[b].appendChild(chip);
+    read.innerHTML=v+' % 5 = <span class="hit">'+b+'</span> -> O(1) insert';
+    i++; if(i>=vals.length){setTimeout(function(){items.forEach(function(x){x.innerHTML='';});i=0;frame();},1700);} else setTimeout(frame,900);
+  } setTimeout(frame,300);
+}
+window.addEventListener('DOMContentLoaded',buildViz);
+</script></body></html>
